@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Test artifacts
+reports/
+test-results/
+playwright-report/
+*.log
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
