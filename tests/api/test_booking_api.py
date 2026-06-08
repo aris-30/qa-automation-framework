@@ -1,9 +1,7 @@
-"""API tests for the restful-booker service.
+"""API tests for restful-booker: auth, CRUD, and schema validation.
 
-Covers the full CRUD lifecycle plus authentication, a negative auth case, and
-JSON-schema validation of the create response. The `created_booking` fixture
-creates a booking before a test and deletes it afterwards, so tests stay
-independent and leave no data behind.
+The `created_booking` fixture makes a booking and deletes it afterward so tests
+stay independent.
 """
 import json
 import pathlib
@@ -27,7 +25,6 @@ SAMPLE_BOOKING = {
 
 @pytest.fixture
 def created_booking(booker):
-    """Create a booking, hand its id to the test, then clean it up."""
     resp = booker.create_booking(SAMPLE_BOOKING)
     assert resp.status_code == 200, "setup: booking creation failed"
     booking_id = resp.json()["bookingid"]
@@ -63,7 +60,7 @@ def test_create_booking_matches_schema(booker):
     body = resp.json()
     jsonschema.validate(instance=body, schema=SCHEMA)
     assert body["booking"]["firstname"] == "Aris"
-    booker.delete_booking(body["bookingid"])  # tidy up
+    booker.delete_booking(body["bookingid"])
 
 
 @pytest.mark.api
@@ -92,5 +89,5 @@ def test_partial_update_booking(booker, created_booking):
 def test_delete_booking_removes_record(booker):
     booking_id = booker.create_booking(SAMPLE_BOOKING).json()["bookingid"]
     delete_resp = booker.delete_booking(booking_id)
-    assert delete_resp.status_code == 201  # restful-booker's quirk: 201, not 204
+    assert delete_resp.status_code == 201  # restful-booker quirk: 201, not 204
     assert booker.get_booking(booking_id).status_code == 404

@@ -1,10 +1,4 @@
-"""A thin REST client for the restful-booker API.
-
-Wrapping the raw HTTP calls in one class keeps the tests readable (they talk in
-terms of `create_booking`, `delete_booking`, ...) and means a change to the API
-contract only has to be fixed in one place. This is the API-side equivalent of
-the Page Object Model used for the UI.
-"""
+"""Small REST client for the restful-booker API."""
 import requests
 
 from utils import config
@@ -37,7 +31,7 @@ class BookerClient:
 
     # --- auth -------------------------------------------------------------
     def auth(self, username=None, password=None):
-        """POST /auth. On success caches the token for write operations."""
+        """POST /auth. Caches the token on success for write operations."""
         payload = {
             "username": username or config.API_USERNAME,
             "password": password or config.API_PASSWORD,
@@ -82,7 +76,7 @@ class BookerClient:
         )
 
     def delete_booking(self, booking_id):
-        # Note: restful-booker returns 201 (not 204) on a successful delete.
+        # restful-booker returns 201 (not 204) on a successful delete.
         return self.session.delete(
             self._url(f"/booking/{booking_id}"),
             headers=self._auth_headers(),

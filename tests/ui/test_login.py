@@ -1,9 +1,4 @@
-"""UI tests for the login screen.
-
-Demonstrates data-driven testing: the invalid-login cases are read from
-test_data/users.json and fed in with @pytest.mark.parametrize, so adding a new
-scenario means adding a row of data, not a new test function.
-"""
+"""Login tests. Invalid-login cases are data-driven from test_data/users.json."""
 import json
 import pathlib
 

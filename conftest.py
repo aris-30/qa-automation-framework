@@ -1,10 +1,4 @@
-"""Shared pytest fixtures for the whole suite.
-
-Living at the project root, this file puts the root directory on sys.path so the
-`pages` and `utils` packages import cleanly from any test. UI fixtures build on
-pytest-playwright's `page` fixture (a fresh, isolated browser context per test);
-the API fixture hands tests a ready-to-use REST client.
-"""
+"""Shared fixtures. Root location puts pages/ and utils/ on the import path."""
 import pytest
 
 from pages.login_page import LoginPage
@@ -15,10 +9,9 @@ from utils.api_client import BookerClient
 from utils import config
 
 
-# --- UI fixtures -----------------------------------------------------------
+# --- UI fixtures ----------------------------------------------------------
 @pytest.fixture
 def login_page(page):
-    """Open the login page and return its page object."""
     return LoginPage(page).load()
 
 
@@ -39,13 +32,11 @@ def checkout_page(page):
 
 @pytest.fixture
 def logged_in_inventory(login_page, inventory_page):
-    """Most UI tests start already authenticated on the inventory page."""
     login_page.login(config.STANDARD_USER, config.PASSWORD)
     return inventory_page
 
 
-# --- API fixtures ----------------------------------------------------------
+# --- API fixtures ---------------------------------------------------------
 @pytest.fixture
 def booker():
-    """A REST client pointed at the restful-booker demo API."""
     return BookerClient()

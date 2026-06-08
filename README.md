@@ -1,131 +1,78 @@
-# Hybrid Test Automation Framework - UI + API (Python)
+# QA Automation Framework
 
-![CI](https://github.com/aris-30/qa-automation-framework/actions/workflows/ci.yml/badge.svg)
-![Python](https://img.shields.io/badge/python-3.11-blue)
-![Playwright](https://img.shields.io/badge/Playwright-1.44-green)
-![pytest](https://img.shields.io/badge/pytest-8.2-orange)
+[![CI](https://github.com/aris-30/qa-automation-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/aris-30/qa-automation-framework/actions/workflows/ci.yml)
 
-A portfolio-grade test automation framework that exercises both a real web UI and
-a REST API, runs headless in CI on every push, and publishes an HTML report. Built
-with **Python, Playwright, and pytest** using the **Page Object Model**.
+End-to-end tests for a web UI and a REST API, written in Python with Playwright
+and pytest. The browser suite walks through a full e-commerce purchase on
+[SauceDemo](https://www.saucedemo.com); the API suite exercises the
+[restful-booker](https://restful-booker.herokuapp.com) booking service. Everything
+runs headless in GitHub Actions on every push.
 
-> **Apps under test** are public, QA-friendly demo systems:
-> [SauceDemo](https://www.saucedemo.com) (e-commerce UI) and
-> [restful-booker](https://restful-booker.herokuapp.com) (REST API).
+I built this as a compact, working reference for the automation patterns that hold
+up in real suites: the Page Object Model, fixtures that own their test data,
+data-driven cases, and schema validation on API responses.
 
----
+**Stack:** Python, Playwright, pytest, requests, jsonschema, GitHub Actions
 
-## What this project demonstrates
-
-| QA skill | Where it lives |
-| --- | --- |
-| UI automation (Playwright) | `tests/ui/`, `pages/` |
-| Page Object Model design | `pages/` |
-| API testing (requests) | `tests/api/`, `utils/api_client.py` |
-| Data-driven / parametrized tests | `tests/ui/test_login.py`, `test_data/users.json` |
-| JSON schema / contract validation | `tests/api/test_booking_api.py`, `test_data/booking_schema.json` |
-| Fixtures and test isolation | `conftest.py` (setup/teardown, fresh state per test) |
-| CI/CD pipeline | `.github/workflows/ci.yml` |
-| Reporting | `pytest-html` -> `reports/report.html` |
-| Flaky-test handling | automatic reruns via `pytest-rerunfailures` |
-| Test selection by marker | `pytest -m smoke`, `-m ui`, `-m api` |
-
----
-
-## Tech stack
-
-- **Python 3.11**
-- **Playwright** - modern browser automation (Chromium/Firefox/WebKit)
-- **pytest** - test runner, fixtures, parametrization
-- **requests** - HTTP client for API tests
-- **jsonschema** - response contract validation
-- **pytest-html** - self-contained HTML reports
-- **pytest-rerunfailures** - resilience against flaky network/demo apps
-- **GitHub Actions** - continuous integration
-
----
-
-## Project structure
-
-```
-qa-automation-framework/
-    .github/workflows/ci.yml      # CI: install, run headless, upload report
-    pages/                        # Page Object Model (one class per screen)
-        base_page.py
-        login_page.py
-        inventory_page.py
-        cart_page.py
-        checkout_page.py
-    utils/
-        api_client.py             # REST client for restful-booker
-        config.py                 # URLs + demo credentials
-    tests/
-        ui/                       # Playwright UI tests
-            test_login.py         # data-driven valid/invalid logins
-            test_inventory.py     # cart badge + sorting
-            test_checkout.py      # full purchase flow (headline E2E)
-        api/
-            test_booking_api.py   # auth + full CRUD + schema validation
-    test_data/                    # JSON test data and schemas
-    conftest.py                   # shared fixtures
-    pytest.ini                    # config, markers, report settings
-    requirements.txt
-```
-
----
-
-## Getting started
+## Running it
 
 ```bash
-# 1. Clone and enter the project
 git clone https://github.com/aris-30/qa-automation-framework.git
 cd qa-automation-framework
 
-# 2. (Recommended) create a virtual environment
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 
-# 3. Install dependencies + the Chromium browser
 pip install -r requirements.txt
 python -m playwright install chromium
 
-# 4. Run the whole suite
 pytest
 ```
 
-After a run, open **`reports/report.html`** in your browser for a full result report.
-
-### Running a slice of the suite
+Handy variations:
 
 ```bash
-pytest -m smoke      # critical-path checks only
-pytest -m ui         # UI tests only
-pytest -m api        # API tests only
-pytest --headed      # watch the browser drive the UI
+pytest -m ui          # browser tests only
+pytest -m api         # API tests only
+pytest -m smoke       # critical-path checks
+pytest --headed       # watch the browser instead of headless
 ```
 
----
+Each run drops a self-contained HTML report at `reports/report.html`.
 
-## Continuous integration
+## How it's organized
 
-Every push and pull request to `main` triggers the [CI workflow](.github/workflows/ci.yml), which:
+```
+pages/        Page objects, one class per screen (selectors live here, not in tests)
+tests/ui/     Playwright tests: login, inventory sorting, full checkout flow
+tests/api/    requests + pytest: auth, CRUD, JSON-schema validation
+utils/        API client and config (base URLs, credentials)
+test_data/    JSON inputs and the booking response schema
+conftest.py   Shared fixtures
+```
 
-1. installs dependencies and the Chromium browser,
-2. runs the full suite **headless** on Ubuntu, and
-3. uploads the HTML report as a downloadable build artifact.
+## A few decisions worth calling out
 
-The badge at the top of this README reflects the latest run.
+- **Playwright over Selenium.** Mainly for the auto-waiting, which removes the
+  flaky `sleep()` calls that tend to pile up in Selenium suites. The patterns
+  carry over either way.
+- **`data-test` selectors.** UI locators use SauceDemo's `data-test` attributes
+  instead of CSS tied to layout, so a styling tweak doesn't break a test.
+- **Tests clean up after themselves.** The API fixture creates a booking, hands
+  the id to the test, then deletes it, so runs don't depend on order or leave data
+  behind.
+- **Reruns on failure.** These are public demo apps and occasionally hiccup, so a
+  failed test retries a couple of times before it's counted as a real failure.
 
----
+## Known rough edges
 
-## Design notes
+- The suite leans on two third-party demo apps being online. If restful-booker is
+  down, the API tests will say so.
+- CI is pinned to Ubuntu 22.04 because Playwright's dependency install trips over
+  the `libasound2` rename on 24.04. Worth revisiting when I bump Playwright.
 
-- **Page Object Model** keeps selectors out of the tests. A UI change is fixed in
-  one page class, not across dozens of tests.
-- **Stable selectors.** UI locators use SauceDemo's `data-test` attributes rather
-  than brittle CSS/XPath tied to styling.
-- **Independent tests.** Fixtures create and tear down their own data (e.g. the
-  API `created_booking` fixture deletes the booking it made), so tests can run in
-  any order and leave no residue.
-- **Resilience.** Public demo apps can be briefly slow or flaky; failed tests are
-  retried automatically so CI reflects real defects, not transient hiccups.
+## What I'd add next
+
+Cross-browser runs (Firefox/WebKit), parallel execution with `pytest-xdist`,
+Allure reporting, and a Dockerfile so the setup is reproducible without pinning the
+runner OS.

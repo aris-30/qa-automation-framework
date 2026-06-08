@@ -1,8 +1,4 @@
-"""Full end-to-end purchase flow: log in -> add items -> cart -> checkout -> done.
-
-This is the headline UI test: it exercises four page objects in sequence and
-asserts the user reaches the order-confirmation screen.
-"""
+"""End-to-end purchase flow: log in, add items, cart, checkout, confirmation."""
 import pytest
 
 
