@@ -10,7 +10,11 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Pinned to 22.04 on purpose: Playwright's `--with-deps` installs libasound2,
+    # which was renamed to libasound2t64 on Ubuntu 24.04 (the current
+    # ubuntu-latest). That rename breaks the browser-dependency install, so we
+    # use 22.04 where the expected package names exist.
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Check out code
