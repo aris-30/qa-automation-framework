@@ -51,7 +51,7 @@ test_data/    JSON inputs and the booking response schema
 conftest.py   Shared fixtures
 ```
 
-## A few decisions worth calling out
+## Some notes
 
 - **Playwright over Selenium.** Mainly for the auto-waiting, which removes the
   flaky `sleep()` calls that tend to pile up in Selenium suites. The patterns
@@ -63,21 +63,3 @@ conftest.py   Shared fixtures
   behind.
 - **Reruns on failure.** These are public demo apps and occasionally hiccup, so a
   failed test retries a couple of times before it's counted as a real failure.
-
-## Known rough edges
-
-- The suite leans on two third-party demo apps being online. If restful-booker is
-  unreachable, the API tests skip themselves rather than fail the build (handled in
-  `conftest.py`), so the run still reflects real defects.
-- CI is pinned to Ubuntu 22.04 because Playwright's dependency install trips over
-  the `libasound2` rename on 24.04. Worth revisiting when I bump Playwright.
-
-## What I'd add next
-
-Cross-browser runs (Firefox/WebKit), parallel execution with `pytest-xdist`,
-Allure reporting, and a Dockerfile so the setup is reproducible without pinning the
-runner OS.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
