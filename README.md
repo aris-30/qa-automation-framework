@@ -67,7 +67,8 @@ conftest.py   Shared fixtures
 ## Known rough edges
 
 - The suite leans on two third-party demo apps being online. If restful-booker is
-  down, the API tests will say so.
+  unreachable, the API tests skip themselves rather than fail the build (handled in
+  `conftest.py`), so the run still reflects real defects.
 - CI is pinned to Ubuntu 22.04 because Playwright's dependency install trips over
   the `libasound2` rename on 24.04. Worth revisiting when I bump Playwright.
 
@@ -76,3 +77,7 @@ conftest.py   Shared fixtures
 Cross-browser runs (Firefox/WebKit), parallel execution with `pytest-xdist`,
 Allure reporting, and a Dockerfile so the setup is reproducible without pinning the
 runner OS.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

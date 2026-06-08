@@ -1,5 +1,6 @@
 """Shared fixtures. Root location puts pages/ and utils/ on the import path."""
 import pytest
+import requests
 
 from pages.login_page import LoginPage
 from pages.inventory_page import InventoryPage
@@ -39,4 +40,12 @@ def logged_in_inventory(login_page, inventory_page):
 # --- API fixtures ---------------------------------------------------------
 @pytest.fixture
 def booker():
-    return BookerClient()
+    client = BookerClient()
+    # restful-booker is a public demo service. If it's unreachable, skip the
+    # API tests rather than failing the whole build over an outage we don't own.
+    try:
+        if client.health().status_code != 201:
+            pytest.skip("restful-booker is not responding; skipping API tests")
+    except requests.RequestException:
+        pytest.skip("restful-booker is unreachable; skipping API tests")
+    return client
